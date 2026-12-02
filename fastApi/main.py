@@ -2,12 +2,13 @@
 Author: yangdongxu
 Date: 2026-12-02 14:58:08
 LastEditors: yangdongxu
-LastEditTime: 2026-12-02 19:09:51
-FilePath: /filetds/Users/wlh/pro/langchain/fastApi/main.py
+LastEditTime: 2026-12-02 23:04:57
+FilePath: \langchain\fastApi\main.py
 '''
 from fastapi import FastAPI,Path,Query
 from typing import Union
 from pydantic import BaseModel,Field
+from fastapi.responses import HTMLResponse,FileResponse
 app=FastAPI()
 @app.get("/")
 async def read_root():
@@ -40,3 +41,24 @@ class Book(BaseModel):
 @app.post("/bookInfo")
 async def bookInfo(book:Book):
     return {**book.model_dump(),'code':'200'}
+# 响应类型html类型
+@app.get("/html",response_class=HTMLResponse)
+def get_html():
+    return "<h1>hello world</h1>"
+# 响应类型为文件格式
+@app.get("/file",response_class=FileResponse)
+def get_file():
+    pathName="./file/logo.png"
+    return FileResponse(pathName)
+class CustomResponse(BaseModel):
+    id: int
+    title: str
+    content: str
+# 响应类型自定义类型
+@app.get("/custom",response_model=CustomResponse)
+async def get_custom(id:int):
+    return {
+        "id":id,
+        "title":f"这是第{id}本书",
+        "content":f"这是第{id}本书的内容"
+    }
