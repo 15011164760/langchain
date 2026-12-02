@@ -7,7 +7,7 @@ FilePath: /filetds/Users/wlh/pro/langchain/fastApi/main.py
 '''
 from fastapi import FastAPI,Path,Query
 from typing import Union
-from pydantic import BaseModel
+from pydantic import BaseModel,Field
 app=FastAPI()
 @app.get("/")
 async def read_root():
@@ -31,13 +31,12 @@ async def read_book_price(name:str=Query(min_length=5,max_length=255,description
     return {"name": name, "price": price}
 # 请求体参数
 class Book(BaseModel):
-    name:str
-    author:str
+    name:str=Field(...,min_length=2,max_length=20,description="书的名字")
+    author:str=Field(...,min_length=2,max_length=10,description="作者名字")
     #出版社
-    factory:str
-    price:float
+    factory:str=Field(default="黑马",description="出版社")
+    price:float=Field(...,gt=0,lt=100,description="价格")
 
 @app.post("/bookInfo")
 async def bookInfo(book:Book):
-    return book
-
+    return {**book.model_dump(),'code':'200'}
