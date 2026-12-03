@@ -2,13 +2,13 @@
 Author: yangdongxu
 Date: 2026-12-02 14:58:08
 LastEditors: yangdongxu
-LastEditTime: 2026-12-03 10:56:28
+LastEditTime: 2026-12-03 16:20:16
 FilePath: /filetds/Users/wlh/pro/langchain/fastApi/main.py
 '''
-from fastapi import FastAPI,Path,Query
+from fastapi import FastAPI,Path,Query,HTTPException
 from typing import Union
 from pydantic import BaseModel,Field
-from fastapi.responses import HTMLResponse,FileResponse
+from fastapi.responses import HTMLResponse,FileResponse 
 app=FastAPI()
 @app.get("/")
 async def read_root():
@@ -63,4 +63,10 @@ async def get_custom(id:int):
         "content":f"这是第{id}本书的内容"
     }
 
-
+# 异常相应处理
+@app.get("/newsBook/{id}")
+async def get_news_book(id: int):
+    num=[1,2,3,4,5,6]
+    if id not in num:
+        raise HTTPException(status_code=404,detail="新闻不存在")
+    return {"id":id,"title":f"这是第{id}本书","content":f"这是第{id}本书的内容"}
