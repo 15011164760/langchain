@@ -2,8 +2,8 @@
 Author: yangdongxu
 Date: 2026-12-02 14:58:08
 LastEditors: yangdongxu
-LastEditTime: 2026-12-02 23:04:57
-FilePath: \langchain\fastApi\main.py
+LastEditTime: 2026-12-03 10:56:28
+FilePath: /filetds/Users/wlh/pro/langchain/fastApi/main.py
 '''
 from fastapi import FastAPI,Path,Query
 from typing import Union
@@ -62,3 +62,5 @@ async def get_custom(id:int):
         "title":f"这是第{id}本书",
         "content":f"这是第{id}本书的内容"
     }
+
+
