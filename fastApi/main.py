@@ -2,10 +2,10 @@
 Author: yangdongxu
 Date: 2026-12-02 14:58:08
 LastEditors: yangdongxu
-LastEditTime: 2026-12-03 17:24:59
-FilePath: /filetds/Users/wlh/pro/langchain/fastApi/main.py
+LastEditTime: 2026-12-03 22:19:06
+FilePath: \langchain\fastApi\main.py
 '''
-from fastapi import FastAPI,Path,Query,HTTPException
+from fastapi import FastAPI,Path,Query,HTTPException,Depends
 from typing import Union
 from pydantic import BaseModel,Field
 from fastapi.responses import HTMLResponse,FileResponse 
@@ -86,3 +86,17 @@ async def middleware2(request,call_next):
 @app.get('/testMiddleware')
 async def test_middlware():
     return {"message":"中间件测试成功"}
+# 依赖注入 抽取可复用的组件 实现代码复用 解耦且可轻松替换依赖项进行测试
+async def common_parameters(
+        skip:int = Query(0,gt=0),
+        limit:int = Query(10,le=60)
+):
+    return {"skip":skip,"limit":limit}
+
+@app.get("/user/list")
+async def get_user_list(commons=Depends(common_parameters)):
+    return commons
+
+@app.get("/getnews/list")
+async def get_news_list(commons=Depends(common_parameters)):
+    return commons
