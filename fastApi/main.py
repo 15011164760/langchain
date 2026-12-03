@@ -2,7 +2,7 @@
 Author: yangdongxu
 Date: 2026-12-02 14:58:08
 LastEditors: yangdongxu
-LastEditTime: 2026-12-03 22:19:06
+LastEditTime: 2026-12-03 22:41:12
 FilePath: \langchain\fastApi\main.py
 '''
 from fastapi import FastAPI,Path,Query,HTTPException,Depends
@@ -100,3 +100,8 @@ async def get_user_list(commons=Depends(common_parameters)):
 @app.get("/getnews/list")
 async def get_news_list(commons=Depends(common_parameters)):
     return commons
+# ORM 数据库操作 SQLAlchemy和aiomysql安装
+# SQLAlchemy和aiomysql分别是干啥的：
+# SQLAlchemy是Python的ORM框架，用于操作数据库；
+# aiomysql是异步的MySQL驱动程序，用于连接MySQL数据库。
+# pip install sqlalchemy[asyncio] aiomysql
