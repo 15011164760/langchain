@@ -2,7 +2,7 @@
 Author: yangdongxu
 Date: 2026-12-02 14:58:08
 LastEditors: yangdongxu
-LastEditTime: 2026-12-03 16:20:16
+LastEditTime: 2026-12-03 17:24:59
 FilePath: /filetds/Users/wlh/pro/langchain/fastApi/main.py
 '''
 from fastapi import FastAPI,Path,Query,HTTPException
@@ -70,3 +70,19 @@ async def get_news_book(id: int):
     if id not in num:
         raise HTTPException(status_code=404,detail="新闻不存在")
     return {"id":id,"title":f"这是第{id}本书","content":f"这是第{id}本书的内容"}
+#中间件 中间件可以用于处理请求和响应  多个中间件 按照注册顺序执行 自下而上执行请求 自上而下执行响应
+@app.middleware("http")
+async def middleware(request,call_next):
+    print("请求来了1")
+    response=await call_next(request)
+    print("响应来了1")
+    return response
+@app.middleware("http")
+async def middleware2(request,call_next):
+    print("请求来了2")
+    response=await call_next(request)
+    print("响应来了2")
+    return response 
+@app.get('/testMiddleware')
+async def test_middlware():
+    return {"message":"中间件测试成功"}
