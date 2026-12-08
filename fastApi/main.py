@@ -2,8 +2,8 @@
 Author: yangdongxu
 Date: 2026-12-02 14:58:08
 LastEditors: yangdongxu
-LastEditTime: 2026-12-04 11:34:25
-FilePath: /filetds/Users/wlh/pro/langchain/fastApi/mainpartOne.py
+LastEditTime: 2026-12-08 16:19:10
+FilePath: /filetds/Users/wlh/pro/langchain/fastApi/main.py
 '''
 # macbook wlh@wlhdeMacBook-Pro ~ % ~/.local/mysql/mysqlctl.sh start 启动数据库mysql
 # window:net start MySQL80
@@ -11,8 +11,9 @@ import datetime
 
 from fastapi import FastAPI,Path,Query,HTTPException,Depends
 # 导入SQLAlchemy异步扩展中的create_async_engine函数，用于创建异步数据库引擎
-from sqlalchemy import DateTime, Float, String, func
-from sqlalchemy.ext.asyncio import create_async_engine
+# 导入SQLAlchemy相关的模块，如DateTime、Float、String、func、String、Float、select等
+from sqlalchemy import DateTime, Float, String, func,String,Float,select  # 导入SQLAlchemy的数据类型和函数
+from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession  # 导入异步SQLAlchemy的相关组件
 # 导入SQLAlchemy ORM中的基础类、类型映射和列映射功能
 from sqlalchemy.orm import DeclarativeBase, declarative_base,Mapped,mapped_column
 
@@ -56,3 +57,30 @@ async def create_tables():
 async def startup_event():
     await create_tables()  # 启动时创建表
     print("表已创建")
+# 4. 创建异步会话工厂
+AsyncSessionLocal = async_sessionmaker(
+    bind=async_engine,   # 绑定数据库引擎
+    class_=AsyncSession,  # 使用异步会话类
+    # 可选参数 其他会话配置
+    expire_on_commit=False,  # 提交后会话不过期，不会重新查询数据库
+    )
+# 5. 创建数据库会话依赖项
+async def get_db_session():
+    async with AsyncSessionLocal() as session:
+        try:
+            yield session  # 返回数据库会话给路由处理函数
+            await session.commit()  # 提交事务，确保数据持久化
+        except Exception as e:
+            await session.rollback()  # 回滚事务，确保数据库一致性
+            raise e
+        finally:
+            await session.close()  # 关闭会话，释放资源
+            print("数据库会话已关闭")
+@app.get("/book/books")
+async def get_books(db: AsyncSession = Depends(get_db_session)):
+    # 查询所有书籍
+    result = await db.execute(select(Book)) # 执行查询语句
+    book = result.scalars().all() # 提取所有结果
+    return book
+
+
