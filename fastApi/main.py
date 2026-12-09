@@ -2,7 +2,7 @@
 Author: yangdongxu
 Date: 2026-12-02 14:58:08
 LastEditors: yangdongxu
-LastEditTime: 2026-12-09 15:01:36
+LastEditTime: 2026-12-09 16:09:45
 FilePath: /filetds/Users/wlh/pro/langchain/fastApi/main.py
 '''
 # macbook wlh@wlhdeMacBook-Pro ~ % ~/.local/mysql/mysqlctl.sh start 启动数据库mysql
@@ -98,5 +98,19 @@ async def get_book_by_price(db: AsyncSession = Depends(get_db_session)):
     result = await db.execute(select(Book).where(Book.price >= 200)) # 执行查询语句
     book = result.scalars().all() # 提取所有结果
     return book
+@app.get("/book/search_book")
+#ORM-数据库操作-查询条件-模糊&与非&包含.py
+async def search_book(db: AsyncSession = Depends(get_db_session)):
+    # 需求： 作者以曹开头的书籍信息
+    #like("") 模糊查询。%任意个字符 _一个单个字符
+    # result = await db.execute(select(Book).where(Book.author.like("曹%"))) # 执行查询语句
+    # & | ~ 逻辑运算符 and or not
+    # result=await db.execute(select(Book).where((Book.author.like("曹%"))|(Book.price>=200))) # 执行查询语句
+    id_list=[1,2,6]
+    # in_ 操作符 查询作者在列表中的书籍信息
+    result=await db.execute(select(Book).where((Book.id.in_(id_list)))) # 执行查询语句
+    book = result.scalars().all() # 提取所有结果
+    return book
+
 
 
