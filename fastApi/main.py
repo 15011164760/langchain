@@ -2,7 +2,7 @@
 Author: yangdongxu
 Date: 2026-12-02 14:58:08
 LastEditors: yangdongxu
-LastEditTime: 2026-12-09 16:09:45
+LastEditTime: 2026-12-09 16:25:12
 FilePath: /filetds/Users/wlh/pro/langchain/fastApi/main.py
 '''
 # macbook wlh@wlhdeMacBook-Pro ~ % ~/.local/mysql/mysqlctl.sh start 启动数据库mysql
@@ -111,6 +111,14 @@ async def search_book(db: AsyncSession = Depends(get_db_session)):
     result=await db.execute(select(Book).where((Book.id.in_(id_list)))) # 执行查询语句
     book = result.scalars().all() # 提取所有结果
     return book
-
-
+# ORM-数据库操作-聚合查询.py
+@app.get("/book/get_book_count")
+async def get_book_count(db: AsyncSession = Depends(get_db_session)):
+    # 聚合查询 select (func.方法名（模型类.属性）)
+    # result = await db.execute(select(func.count(Book.id)))   # count(Book.id) 统计书籍总数量
+    # result = await db.execute(select(func.max(Book.price)))  # max(Book.price) 查询最高价格
+    # result = await db.execute(select(func.sum(Book.price)))  # sum(Book.price) 计算所有书籍价格总和
+    result = await db.execute(select(func.avg(Book.price)))  # avg(Book.price) 计算所有书籍平均价格
+    book_count = result.scalar() # 用来提取一个数值 -》标量值
+    return book_count
 
