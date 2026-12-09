@@ -2,7 +2,7 @@
 Author: yangdongxu
 Date: 2026-12-02 14:58:08
 LastEditors: yangdongxu
-LastEditTime: 2026-12-09 14:25:06
+LastEditTime: 2026-12-09 15:01:36
 FilePath: /filetds/Users/wlh/pro/langchain/fastApi/main.py
 '''
 # macbook wlh@wlhdeMacBook-Pro ~ % ~/.local/mysql/mysqlctl.sh start 启动数据库mysql
@@ -83,6 +83,20 @@ async def get_books(db: AsyncSession = Depends(get_db_session)):
     # book = result.scalars().all() # 提取所有结果
     # book=result.scalars().first() # 提取第一个结果
     book=await db.get(Book,3) # 获取单条数据 -》根据主键查询
+    return book
+# 根据路径参数书籍id查询书籍信息
+@app.get("/book/get_book/{book_id}")
+async def get_book(book_id: int, db: AsyncSession = Depends(get_db_session)):
+    # 查询书籍
+    result = await db.execute(select(Book).where(Book.id == book_id)) # 执行查询语句
+    book = result.scalar_one_or_none() # 提取单条结果，若不存在则返回None
+    return book
+# 需求：条件 价格大于等于200
+@app.get("/book/get_book_by_price")
+async def get_book_by_price(db: AsyncSession = Depends(get_db_session)):
+    # 查询书籍
+    result = await db.execute(select(Book).where(Book.price >= 200)) # 执行查询语句
+    book = result.scalars().all() # 提取所有结果
     return book
 
 
