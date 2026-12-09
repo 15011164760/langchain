@@ -2,7 +2,7 @@
 Author: yangdongxu
 Date: 2026-12-02 14:58:08
 LastEditors: yangdongxu
-LastEditTime: 2026-12-09 16:25:12
+LastEditTime: 2026-12-09 16:43:29
 FilePath: /filetds/Users/wlh/pro/langchain/fastApi/main.py
 '''
 # macbook wlh@wlhdeMacBook-Pro ~ % ~/.local/mysql/mysqlctl.sh start 启动数据库mysql
@@ -122,3 +122,12 @@ async def get_book_count(db: AsyncSession = Depends(get_db_session)):
     book_count = result.scalar() # 用来提取一个数值 -》标量值
     return book_count
 
+# ORM-数据库操作-分页查询.py
+@app.get("/book/get_book_page")
+async def get_book_page(page:int=1,page_size:int=3,db: AsyncSession = Depends(get_db_session)):
+    # 分页查询 offset() limit()
+    skip=(page-1)*page_size # 跳过条数
+    # offset 跳过条数 limit 限制条数
+    result = await db.execute(select(Book).offset(skip).limit(page_size)) # 执行查询语句
+    books = result.scalars().all() # 提取所有结果
+    return books
